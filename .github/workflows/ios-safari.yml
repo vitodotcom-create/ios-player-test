@@ -1,1 +1,63 @@
+name: iPhone Safari test
 
+on:
+  workflow_dispatch:
+    inputs:
+      url:
+        description: "Page with the player (visible in public logs)"
+        required: true
+        type: string
+      play_selector:
+        description: "CSS selector of the play button (optional)"
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: macos-15
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Boot iPhone simulator
+        run: |
+          UDID=$(xcrun simctl list devices available -j | python3 -c '
+          import json, sys
+          runtimes = json.load(sys.stdin)["devices"]
+          def version(name):
+              return [int(p) for p in name.split("iOS-")[1].split("-")]
+          found = [(version(r), d["udid"], d["name"]) for r, ds in runtimes.items()
+                   if "iOS-" in r for d in ds if d["name"].startswith("iPhone")]
+          best = max(found, key=lambda f: f[0])
+          print("Device:", best[2], "iOS", best[0], file=sys.stderr)
+          print(best[1])
+          ')
+          echo "UDID=$UDID" >> "$GITHUB_ENV"
+          xcrun simctl boot "$UDID"
+          xcrun simctl bootstatus "$UDID" -b
+
+      - name: Test player
+        env:
+          PAGE_URL: ${{ inputs.url }}
+          PLAY_SELECTOR: ${{ inputs.play_selector }}
+        run: |
+          mkdir -p results
+          sudo safaridriver --enable
+          safaridriver -p 4444 &
+          sleep 3
+          python3 check_player.py
+
+      - name: Final simulator screenshot
+        if: always()
+        run: |
+          mkdir -p results
+          xcrun simctl io "$UDID" screenshot results/simulator.png || true
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: iphone-results
+          path: results
