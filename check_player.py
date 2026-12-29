@@ -1,0 +1,3 @@
+PS C:\Users\Vito0> Get-Content -Raw -Encoding UTF8 "C:\Users\Vito0\AppData\Local\Claude-Data\claude_pzs8sxrjxfjjc\scratch-workspaces\9253f93e-ef56-4146-b404-7278995a9feb\ddb3ec9c-9b2d-43a5-bde7-7fe714c92aa5\scratch-2026-12-29-b05649\ios-player-test\.github\workflows\ios-safari.yml" | Set-Clipboard
+PS C:\Users\Vito0> Get-Content -Raw -Encoding UTF8 "C:\Users\Vito0\AppData\Local\Claude-Data\claude_pzs8sxrjxfjjc\scratch-workspaces\9253f93e-ef56-4146-b404-7278995a9feb\ddb3ec9c-9b2d-43a5-bde7-7fe714c92aa5\scratch-2026-12-29-b05649\ios-player-test\check_player.py" | Set-Clipboard
+PS C:\Users\Vito0> 
